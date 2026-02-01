@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You</title>
+    <style>
+        /* --- CSS STYLING --- */
+        @import url('https://fonts.googleapis.com/css2?family=Sacramento&family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600&display=swap');
+
+        :root {
+            --primary-color: #ff4b4b;
+            --btn-pink: #ff8fa3;
+            --btn-pink-hover: #ff758f;
+            --bg-dark: #10101a;
+            --bg-blue: #caffbf; 
+            --bg-pink: #ffc8dd;
+            --glass: rgba(255, 255, 255, 0.9);
+            --glass-dark: rgba(20, 20, 30, 0.6);
+            --shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: #000;
+            color: #333;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background 1.5s ease-in-out;
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Container */
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--glass);
+            border-radius: 30px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transform: translateY(30px) scale(0.95);
+            display: none;
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .card.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: #222;
+        }
+
+        p {
+            font-size: 1rem;
+            color: #555;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            min-height: 1.6em;
+        }
+
+        /* --- SPECIAL BACKGROUNDS --- */
+        .universe-bg {
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+        }
+
+        /* --- INPUTS & BUTTONS --- */
+        .code-input {
+            padding: 15px;
+            font-size: 1.5rem;
+            text-align: center;
+            border: 2px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-radius: 15px;
+            width: 60%;
+            margin-bottom: 20px;
+            outline: none;
+            letter-spacing: 5px;
+        }
+        .code-input:focus { border-color: var(--primary-color); }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 35px;
+            background-color: var(--btn-pink);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+            box-shadow: 0 5px 15px rgba(255, 143, 163, 0.4);
+            margin: 10px;
+        }
+
+        .btn:hover {
+            background-color: var(--btn-pink-hover);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(255, 143, 163, 0.6);
+        }
+
+        .neon-btn {
+            background: transparent;
+            border: 2px solid #ff4d6d;
+            color: #ff4d6d;
+            box-shadow: 0 0 10px rgba(255, 77, 109, 0.2);
+        }
+        .neon-btn:hover {
+            background: #ff4d6d;
+            color: white;
+            box-shadow: 0 0 20px rgba(255, 77, 109, 0.6);
+        }
+
+        /* --- POLAROID GALLERY ("My Love") --- */
+        .photo-stack {
+            position: relative;
+            height: 200px;
+            margin: 30px 0;
+            cursor: pointer;
+        }
+        .polaroid {
+            position: absolute;
+            width: 140px;
+            height: 170px;
+            background: white;
+            padding: 10px 10px 35px 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            left: 50%;
+            transform: translateX(-50%);
+            transition: all 0.5s ease;
+            border: 1px solid #eee;
+        }
+        .polaroid img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .photo-stack:hover .p1 { transform: translateX(-120%) rotate(-15deg); }
+        .photo-stack:hover .p2 { transform: translateX(-50%) rotate(0deg) scale(1.1); z-index: 10; }
+        .photo-stack:hover .p3 { transform: translateX(20%) rotate(15deg); }
+
+        /* --- REASONS GRID --- */
+        .reasons-grid {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .reason-card {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            width: 80px;
+            cursor: pointer;
+            transition: transform 0.3s;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+
+        .reason-card:hover { transform: translateY(-5px); }
+        .reason-emoji { font-size: 2rem; display: block; }
+        .reason-text { font-size: 0.8rem; font-weight: bold; margin-top: 5px; color: #ff758f; }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+        }
+
+        /* --- CANVAS --- */
+        #effects-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .handwritten {
+            font-family: 'Sacramento', cursive;
+            font-size: 2.5rem;
+            color: var(--primary-color);
+        }
+
+        /* Planet Decoration */
+        .planet {
+            position: absolute;
+            top: 10%;
+            right: 10%;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #ff4b4b, #2a2a72);
+            border-radius: 50%;
+            box-shadow: inset -20px -20px 50px rgba(0,0,0,0.5), 0 0 50px rgba(255, 75, 75, 0.3);
+            display: none;
+            z-index: 0;
+            opacity: 0.8;
+        }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="effects-canvas"></canvas>
+    <div id="planet-div" class="planet"></div>
+
+    <audio id="gallery-music" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/10/14/audio_9939f792cb.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="container">
+        
+        <div class="card active" id="stage-1" style="background: rgba(20,20,30,0.9); color: white;">
+            <h1>It's Locked 🔒</h1>
+            <p style="color: #bbb;">Enter the magic year to unlock:</p>
+            <input type="tel" id="passcode-input" class="code-input" placeholder="2025" maxlength="4">
+            <br>
+            <button class="btn neon-btn" onclick="checkPasscode()">Unlock</button>
+            <p id="error-msg" style="color:#ff4b4b; display:none; margin-top:10px; font-size: 0.9rem;">Wrong code! Try 2025 😉</p>
+        </div>
+        
+        <div class="card" id="stage-2" style="background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(5px); color: white; border: 1px solid rgba(255,255,255,0.1);">
+            <h1 style="color: white; text-shadow: 0 0 15px #ff4d6d; font-size: 2.5rem;">Hey <span style="color:#ff4d6d">Beautiful</span></h1>
+            <p style="color: #eee; font-size: 1.1rem; text-shadow: 0 2px 5px black;">I made a little universe just for you.</p>
+            <button class="btn neon-btn" onclick="nextStage(3)">Enter World</button>
+        </div>
+
+        <div class="card" id="stage-3">
+            <h1>Checking vibe...</h1>
+            <p id="type-text-3"></p> 
+            <button class="btn" onclick="nextStage(4)">🥺 Miss you</button>
+            <button class="btn" onclick="nextStage(4)">😃 Excited</button>
+        </div>
+
+        <div class="card" id="stage-4">
+            <h1>My Love ❤️</h1>
+            <p style="font-size:0.9rem;">(Hover or tap to see us)</p>
+            <div class="photo-stack">
+                <div class="polaroid p1"><img src="https://uploads.onecompiler.io/44cab2tad/44cab332c/32.jpeg" alt="Us"></div>
+                <div class="polaroid p3"><img src="https://uploads.onecompiler.io/44cab2tad/44cab332c/1.jpeg" alt="Us"></div>
+                <div class="polaroid p2"><img src="https://uploads.onecompiler.io/44cab2tad/44cab332c/2.jpeg" alt="Us"></div>
+            </div>
+            <button class="btn" onclick="nextStage(5)">Soundtrack</button>
+        </div>
+
+        <div class="card" id="stage-5">
+            <h1>Soundtrack for us 🎵</h1>
+            <div class="video-wrapper">
+                <iframe src="https://www.youtube.com/embed/GX9x62kFsVU" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+            </div>
+            <p>Play this, then continue.</p>
+            <button class="btn" onclick="nextStage(6)">Playing it!</button>
+        </div>
+          
+          
+        <div class="card" id="stage-6">
+            <h1>Why I Love You</h1>
+            <p>Click to reveal secrets:</p>
+            <div class="reasons-grid">
+                <div class="reason-card" onclick="revealReason('Your Smile ✨')">
+                    <span class="reason-emoji">✨</span>
+                    <span class="reason-text">Click</span>
+                </div>
+                <div class="reason-card" onclick="revealReason('Your Heart ❤️')">
+                    <span class="reason-emoji">❤️</span>
+                    <span class="reason-text">Click</span>
+                </div>
+                <div class="reason-card" onclick="revealReason('Your Mind 🧠')">
+                    <span class="reason-emoji">🧠</span>
+                    <span class="reason-text">Click</span>
+                </div>
+            </div>
+            <p id="reason-display" style="font-weight: bold; color: var(--primary-color); height: 20px;"></p>
+            <button class="btn" onclick="nextStage(7)">Next</button>
+        </div>
+
+        <div class="card" id="stage-7">
+            <h1>Next Date? 🌹</h1>
+            <p>Pick the vibe for our next meetup:</p>
+            <button class="btn" onclick="nextStage(8)">🍕 Cozy In</button>
+            <button class="btn" onclick="nextStage(8)">🍷 Fancy Out</button>
+            <button class="btn" onclick="nextStage(8)">🚀 Adventure</button>
+        </div>
+
+        <div class="card" id="stage-8">
+            <h1>Do you remember?</h1>
+            <p id="type-text-8"></p>
+            <button class="btn" onclick="nextStage(9)">The Finale</button>
+        </div>
+
+        <div class="card" id="stage-9">
+            <h1><span class="handwritten name-placeholder"></span></h1>
+            <p>You are my favorite notification. <br> My favorite person. <br> I Love You 😘</p>
+            <h1 style="font-size: 3rem;">❤️</h1>
+            <button class="btn" onclick="location.reload()">Replay</button>
+        </div>
+
+    </div>
+
+    <script>
+        /* --- CONFIGURATION --- */
+        const girlName = "Arya"; 
+        const passcode = "2025";           
+        const memoryText = "That specific moment when we looked at each other and I just knew... you were the one.";
+
+        // Apply Name
+        document.querySelectorAll('.name-placeholder').forEach(el => el.textContent = girlName);
+
+        /* --- LOGIC --- */
+        let heartInterval; // Control for floating hearts
+
+        // 1. Passcode Check
+        function checkPasscode() {
+            const input = document.getElementById('passcode-input').value;
+            if(input === passcode) {
+                nextStage(2);
+            } else {
+                const err = document.getElementById('error-msg');
+                err.style.display = 'block';
+                const card = document.getElementById('stage-1');
+                card.style.transform = "translateX(10px)";
+                setTimeout(() => card.style.transform = "translateX(0)", 100);
+            }
+        }
+
+        // 2. Stage Transitions
+        function nextStage(num) {
+            // Hide all
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+            const planetDiv = document.getElementById('planet-div');
+            const galleryMusic = document.getElementById('gallery-music');
+            
+            // Default Cleanup
+            document.body.classList.remove('universe-bg');
+            planetDiv.style.display = 'none';
+            clearInterval(heartInterval); // Stop hearts if leaving Stage 4
+
+            // Background Transitions
+            const bgColors = {
+                1: '#000',          
+                2: 'transparent',    
+                3: '#bde0fe',       
+                4: '#ffc8dd',       
+                5: '#bde0fe',       
+                6: '#ffc8dd',       
+                7: '#bde0fe',       
+                8: '#ffc8dd',       
+                9: '#bde0fe'       
+            };
+            document.body.style.backgroundColor = bgColors[num] || '#bde0fe';
+
+            // Show Next
+            setTimeout(() => {
+                document.getElementById(`stage-${num}`).classList.add('active');
+                
+                // --- STAGE SPECIFIC LOGIC ---
+                
+                // Stage 2: Universe
+                if(num === 2) {
+                    document.body.classList.add('universe-bg');
+                    planetDiv.style.display = 'block';
+                    particles = [];
+                    for(let i=0; i<100; i++) particles.push(new Particle(Math.random()*canvas.width, Math.random()*canvas.height, 'star'));
+                }
+
+                // Stage 3: Typewriter
+                if(num === 3) typeWriter("type-text-3", `How are you feeling right now, ${girlName}?`);
+
+                // Stage 4: PHOTO GALLERY (Hearts + Music)
+                if(num === 4) {
+                    galleryMusic.volume = 0.5;
+                    galleryMusic.play().catch(e => console.log("Click interaction needed first"));
+                    startFloatingHearts();
+                }
+
+                // Stage 5: STOP Previous Music for YouTube
+                if(num === 5) {
+                    galleryMusic.pause();
+                    galleryMusic.currentTime = 0;
+                }
+
+                if(num === 8) typeWriter("type-text-8", memoryText);
+                if(num === 9) startConfetti();
+                
+                if(num !== 2) createBurst(); 
+            }, 400);
+        }
+
+        /* --- TYPING EFFECT --- */
+        function typeWriter(elementId, text) {
+            const el = document.getElementById(elementId);
+            if(!el) return;
+            el.innerHTML = "";
+            let i = 0;
+            function type() {
+                if (i < text.length) {
+                    el.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, 40);
+                }
+            }
+            type();
+        }
+
+        /* --- REVEAL REASONS --- */
+        function revealReason(text) {
+            const display = document.getElementById('reason-display');
+            display.style.opacity = 0;
+            setTimeout(() => {
+                display.textContent = text;
+                display.style.opacity = 1;
+                createBurst();
+            }, 200);
+        }
+
+        /* --- HEART RAIN LOGIC (Stage 4) --- */
+        function startFloatingHearts() {
+            heartInterval = setInterval(() => {
+                // Create a heart at the bottom that floats up
+                let p = new Particle(Math.random() * canvas.width, canvas.height + 20, 'heart');
+                p.speedY = -Math.random() * 2 - 1; // Force upward movement
+                p.speedX = (Math.random() - 0.5) * 1; 
+                p.life = 400; // Last longer
+                particles.push(p);
+            }, 300);
+        }
+
+        /* --- PARTICLE SYSTEM --- */
+        const canvas = document.getElementById('effects-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(x, y, type) {
+                this.x = x;
+                this.y = y;
+                this.type = type;
+                
+                if(type === 'star') {
+                    this.size = Math.random() * 2;
+                    this.speedX = (Math.random() - 0.5) * 0.2;
+                    this.speedY = (Math.random() - 0.5) * 0.2;
+                    this.color = `rgba(255, 255, 255, ${Math.random()})`;
+                    this.life = 1000;
+                } else {
+                    this.size = Math.random() * 10 + 5; // Bigger hearts
+                    this.speedX = Math.random() * 4 - 2;
+                    this.speedY = Math.random() * 4 - 2;
+                    this.color = type === 'heart' ? '#ff4d6d' : `hsl(${Math.random()*360}, 70%, 50%)`;
+                    this.life = 100;
+                }
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                
+                if(this.type !== 'star') {
+                    this.life -= 1;
+                    this.size *= 0.96;
+                } else {
+                    if(this.x < 0) this.x = canvas.width;
+                    if(this.x > canvas.width) this.x = 0;
+                    if(this.y < 0) this.y = canvas.height;
+                    if(this.y > canvas.height) this.y = 0;
+                    if(Math.random() > 0.95) this.size = Math.random() * 2.5;
+                }
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                if (this.type === 'heart') {
+                    ctx.font = `${this.size * 2}px serif`;
+                    ctx.fillText('❤️', this.x, this.y);
+                } else {
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function createBurst() {
+            for(let i=0; i<15; i++) {
+                particles.push(new Particle(window.innerWidth/2, window.innerHeight/2, 'heart'));
+            }
+        }
+
+        function startConfetti() {
+            setInterval(() => {
+                for(let i=0; i<5; i++) {
+                    particles.push(new Particle(Math.random()*canvas.width, Math.random()*canvas.height, 'confetti'));
+                }
+            }, 100);
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].life <= 0) {
+                    particles.splice(i, 1);
+                    i--;
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+    </script>
+</body>
+</html>
